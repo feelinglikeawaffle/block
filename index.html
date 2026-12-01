@@ -1,132 +1,93 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PIXELWORKS — River to Reality</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PYRAMID WORKS — Build an Empire</title>
 <style>
-:root{--bg:#090d12;--panel:#111922;--panel2:#17222d;--line:#293846;--muted:#8293a2;--text:#e8f0f5;--mint:#73e0bd;--gold:#f5c66b;--blue:#67b8ef;--red:#e77d77}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;overflow:hidden}
-button{font:inherit;color:inherit;background:#202e3a;border:1px solid #354958;border-radius:7px;padding:8px 10px;cursor:pointer;transition:.15s}button:hover:not(:disabled){background:#2a4050;border-color:#63849a;transform:translateY(-1px)}button:disabled{opacity:.35;cursor:not-allowed}button.primary{background:#174b43;border-color:#287968;color:#baf7df}button.gold{background:#55401d;border-color:#8d6a2c;color:#ffe1a1}
-header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#0d131a}
-.brand{font-weight:900;letter-spacing:2px;font-size:15px}.brand span{color:var(--mint)}.sub{color:var(--muted);font-size:10px;letter-spacing:1px}
-.stats{display:flex;gap:20px}.stat{min-width:85px}.stat small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}.stat b{font-size:16px}
-main{height:calc(100vh - 58px);display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:0}
-#sceneWrap{position:relative;min-width:0;overflow:hidden;background:#101a20}
-canvas{display:block;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair}
-#hint{position:absolute;left:14px;top:12px;background:#0b111acc;border:1px solid #2b3b47;border-radius:8px;padding:9px 12px;color:#c3d1d9;pointer-events:none;font-size:11px}
-#toast{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#152b29;border:1px solid #347d69;padding:9px 15px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none}
-#toast.show{opacity:1}
-aside{border-left:1px solid var(--line);background:#0d131a;display:flex;flex-direction:column;min-height:0}
-.tabs{display:flex;border-bottom:1px solid var(--line)}.tabs button{flex:1;border:0;border-radius:0;background:transparent;color:var(--muted);padding:12px 4px}.tabs button.active{color:var(--mint);box-shadow:inset 0 -2px var(--mint)}
-#panel{overflow:auto;padding:14px;flex:1}.section{margin-bottom:18px}.section h3{font-size:10px;letter-spacing:1.5px;color:#8fa3b2;margin:0 0 9px;text-transform:uppercase}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0}.muted{color:var(--muted)}.tiny{font-size:10px;color:var(--muted)}.bar{height:6px;background:#26333d;border-radius:8px;overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:var(--mint);width:0}
-.item{padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:7px 0}.item strong{display:block;font-size:12px}.item p{margin:4px 0 8px;color:var(--muted);font-size:10px}.item button{width:100%;font-size:11px}
-.inventory{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.inv{background:var(--panel);border:1px solid var(--line);padding:8px;border-radius:7px;text-align:center}.inv b{display:block;font-size:17px}.inv small{font-size:9px;color:var(--muted)}
-.stage{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:7px;margin:6px 0;background:#121c25}.stage .dot{width:10px;height:10px;border-radius:2px;background:#526474}.stage.done .dot{background:var(--mint);box-shadow:0 0 8px #73e0bd88}.stage span{flex:1;font-size:11px}.stage em{font-size:10px;color:var(--gold);font-style:normal}
-#bottom{padding:10px 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:6px}.notice{padding:9px;border-radius:7px;background:#19242d;color:#9aabb7;font-size:10px}
-@media(max-width:850px){main{grid-template-columns:minmax(0,1fr) 265px}.stats{gap:9px}.stat{min-width:65px}}
-@media(max-width:650px){body{overflow:auto}header{height:auto;min-height:58px;flex-wrap:wrap;padding:10px}.stats{width:100%;justify-content:space-between}.stats .stat{min-width:0}main{height:auto;min-height:calc(100vh - 100px);display:flex;flex-direction:column}#sceneWrap{height:55vh;min-height:350px}aside{height:55vh;border-left:0;border-top:1px solid var(--line)}}
-</style>
-</head>
-<body>
-<header><div><div class="brand">PIXEL<span>WORKS</span></div><div class="sub">RIVER TO REALITY // WORKSITE 01</div></div>
-<div class="stats"><div class="stat"><small>CASH</small><b id="cash">$0</b></div><div class="stat"><small>PLACED</small><b id="placed">0</b></div><div class="stat"><small>PIXEL VALUE</small><b id="value">$1.00</b></div><div class="stat"><small>INCOME / MIN</small><b id="rate">$0</b></div></div></header>
-<main><div id="sceneWrap"><canvas id="world"></canvas><div id="hint">CLICK THE RIVER TO SCOOP RAW PIXELS<br>PROCESS THEM, THEN CLICK AN EMPTY BUILD TILE</div><div id="toast"></div></div>
-<aside><div class="tabs"><button class="active" data-tab="work">WORKSHOP</button><button data-tab="build">BUILD GRID</button><button data-tab="tech">UPGRADES</button></div><div id="panel"></div><div id="bottom"><button id="save">SAVE</button><button id="reset">RESET</button></div></aside></main>
+:root{--bg:#080c10;--panel:#101820;--panel2:#17232c;--line:#293944;--muted:#8496a2;--text:#e6edf0;--mint:#78dfbd;--gold:#edc16e;--blue:#75bce9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:12px/1.45 ui-monospace,Consolas,monospace;overflow:hidden}header{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#0c1218;border-bottom:1px solid var(--line)}.brand{font-weight:900;letter-spacing:2px;font-size:15px}.brand span{color:var(--gold)}.sub,small,.muted{color:var(--muted)}.sub{font-size:9px;letter-spacing:1.3px}.stats{display:flex;gap:20px}.stat small{display:block;font-size:9px}.stat b{font-size:16px}main{height:calc(100vh - 60px);display:grid;grid-template-columns:minmax(0,1fr) 320px}#view{position:relative;min-width:0;overflow:hidden;background:#1b2726}canvas{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:crosshair}#tip{position:absolute;top:12px;left:12px;padding:9px 12px;border:1px solid #42504a;background:#0b1210dd;border-radius:7px;pointer-events:none;font-size:10px;max-width:340px}#toast{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);padding:9px 14px;background:#17352d;border:1px solid #3c8b70;border-radius:7px;opacity:0;transition:.2s;pointer-events:none}#toast.on{opacity:1}aside{background:#0c1319;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.tabs{display:flex;border-bottom:1px solid var(--line)}button{font:inherit;color:inherit;background:#202f39;border:1px solid #354955;border-radius:6px;padding:8px 10px;cursor:pointer}button:hover:not(:disabled){background:#2b414d}button:disabled{opacity:.35;cursor:not-allowed}.tabs button{flex:1;border:0;border-radius:0;background:transparent;color:var(--muted);padding:12px 2px}.tabs button.active{color:var(--mint);box-shadow:inset 0 -2px var(--mint)}#panel{padding:13px;overflow:auto;flex:1}.sect{margin-bottom:16px}.sect h3{font-size:10px;letter-spacing:1.3px;color:#9aadb7;margin:0 0 8px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}.inv{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.cell{padding:8px 4px;background:var(--panel);border:1px solid var(--line);border-radius:6px;text-align:center}.cell b{display:block;font-size:17px}.cell small{font-size:9px}.card{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:9px;margin:7px 0}.card strong{display:block;font-size:11px}.card p{font-size:10px;color:var(--muted);margin:4px 0 8px}.card button{width:100%}.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tools button{font-size:10px;text-align:left}.tools button.sel{border-color:var(--mint);background:#173b34;color:#b9f4de}.note{font-size:10px;padding:9px;background:#17232b;border-radius:6px;color:#a8b8c0}.bar{height:5px;background:#26353c;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}#foot{padding:10px;border-top:1px solid var(--line);display:flex;gap:7px}#foot button{flex:1}@media(max-width:800px){main{grid-template-columns:minmax(0,1fr) 275px}.stats{gap:9px}}@media(max-width:620px){body{overflow:auto}header{height:auto;min-height:58px;flex-wrap:wrap;padding:8px}.stats{width:100%;justify-content:space-between}.stat b{font-size:13px}main{height:auto;display:flex;flex-direction:column}#view{height:58vh;min-height:350px}aside{height:58vh;border-left:0;border-top:1px solid var(--line)}}
+</style></head><body>
+<header><div><div class="brand">PYRAMID<span>WORKS</span></div><div class="sub">THE GREAT BUILD // RIVER DELTA WORKSITE</div></div><div class="stats"><div class="stat"><small>TREASURY</small><b id="cash">$0</b></div><div class="stat"><small>PYRAMID CUBES</small><b id="built">0</b></div><div class="stat"><small>READY BLOCKS</small><b id="ready">0</b></div><div class="stat"><small>WORKERS</small><b id="workers">1</b></div></div></header>
+<main><div id="view"><canvas id="world"></canvas><div id="tip">BUILD YOUR FACTORY: place a storage, connect conveyors, then add a hopper and mold. Click the river to collect raw pixels. Select BUILD PYRAMID and place finished cubes on any step.</div><div id="toast"></div></div><aside><div class="tabs"><button class="active" data-tab="build">CONSTRUCT</button><button data-tab="factory">FACTORY</button><button data-tab="research">RESEARCH</button></div><div id="panel"></div><div id="foot"><button id="save">SAVE</button><button id="reset">RESET</button></div></aside></main>
 <script>
-(()=>{
-const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),panel=document.getElementById('panel');
-const $=id=>document.getElementById(id);
-const state={cash:0,placed:0,raw:0,dry:0,cut:0,refined:0,glazed:0,painted:0,selected:'painted',mult:1,autoCollector:false,autoDryer:false,autoLine:false,collectorLevel:0,paintLevel:0,grid:Array.from({length:12},()=>Array(20).fill(null)),tab:'work',last:Date.now(),autoAcc:0};
-const colors=['#d8a45f','#e58a72','#77b7c9','#a4c783','#b59bdd','#e4d27d'];
-let W=1000,H=650,toastTimer;
-function notify(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1800)}
-function money(n){return '$'+n.toFixed(2)}
-function totalReady(){return state.painted}
-function sync(){ $('cash').textContent=money(state.cash);$('placed').textContent=state.placed;$('value').textContent=money(state.mult);$('rate').textContent=money((state.autoLine?state.mult*6:0)*60);renderPanel(); }
-function process(stage){
- const chain=['raw','dry','cut','refined','glazed','painted'],idx=chain.indexOf(stage);
- if(state[chain[idx]]<=0){notify('Not enough material for that step');return}
- state[chain[idx]]--;state[chain[idx+1]]++;
- const boosts={dry:1.15,cut:1.35,refined:1.55,glazed:1.8,painted:2.15};
- state.mult=Math.max(state.mult,boosts[stage]||1);sync();
-}
-function scoop(){state.raw++;sync();notify('Scooped 1 raw river pixel')}
-function place(x,y){
- if(!state.painted){notify('You need a finished painted pixel first');return}
- if(state.grid[y][x]){notify('That tile is already filled');return}
- state.painted--;state.grid[y][x]=colors[(x*3+y*5+state.placed)%colors.length];state.placed++;
- const earned=state.mult*(1+Math.floor(state.placed/30)*.05);state.cash+=earned;state.mult=1;
- sync();notify('Placed pixel · +' + money(earned));
-}
-const upgrades=[
-{id:'collector',name:'River scoop rig',desc:'Automatically collects raw pixels from the river.',cost:35,run:()=>{state.autoCollector=true}},
-{id:'dryer',name:'Belt-fed dryer',desc:'Automatically dries raw pixels into usable blocks.',cost:90,run:()=>{state.autoDryer=true}},
-{id:'paint',name:'Precision tools',desc:'Improve every finished pixel value by 25%.',cost:160,run:()=>{state.paintLevel++;state.mult=1+state.paintLevel*.25}},
-{id:'line',name:'Compact production line',desc:'Automatically processes, paints and places pixels. Earn passive income.',cost:450,run:()=>{state.autoLine=true}},
-{id:'collector2',name:'Twin river intakes',desc:'Double your automatic river collection speed.',cost:700,run:()=>{state.collectorLevel++}},
-{id:'polish',name:'Industrial glaze kiln',desc:'Adds another 50% to each placed pixel.',cost:1200,run:()=>{state.paintLevel+=2;state.mult=1+state.paintLevel*.25}}
-];
-const bought=new Set();
-function buy(id){const u=upgrades.find(a=>a.id===id);if(!u||bought.has(id)||state.cash<u.cost)return;state.cash-=u.cost;bought.add(id);u.run();notify(u.name+' installed');sync()}
+(()=>{'use strict';
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),panel=document.getElementById('panel'),$=id=>document.getElementById(id);
+const S=30,MW=34,MH=24,world=Array.from({length:MH},()=>Array(MW).fill(null));
+const items={raw:0,block:0,glazed:0,painted:0},state={cash:180,built:0,workers:1,tab:'build',tool:'select',selectedTier:0,inventory:items,placed:{},tick:0,auto:false,researched:{},cameraX:0,cameraY:0};
+const defs={
+ storage:{name:'Pixel storage',cost:35,desc:'Stores your manually collected raw pixels. Feeds adjacent connected belts.',kind:'machine'},
+ belt:{name:'Conveyor belt',cost:4,desc:'Moves materials one tile at a time toward connected machines.',kind:'belt'},
+ hopper:{name:'Feed hopper',cost:55,desc:'Receives raw pixels from belts and feeds nearby molds.',kind:'machine'},
+ mold:{name:'Block mold',cost:95,desc:'Within a 3-tile radius, turns raw pixels into solid construction blocks.',kind:'machine'},
+ glaze:{name:'Glazing kiln',cost:145,desc:'Coats blocks with a durable finish. Needs blocks delivered by belt.',kind:'machine'},
+ paint:{name:'Pigment station',cost:180,desc:'Adds color and boosts the value of finished blocks.',kind:'machine'},
+ depot:{name:'Pyramid delivery depot',cost:80,desc:'Accepts finished blocks. Place blocks onto the pyramid yourself for rewards.',kind:'machine'}
+};
+const tierNames=['Foundation','Lower courses','Middle courses','Upper courses','Crown'];const tierPay=[1,1.5,2.2,3.2,5];
+let W=900,H=650,scale=1,ox=0,oy=0,toastTimer=0,drag=null;
+function say(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('on'),1800)}
+function fmt(n){return '$'+Math.floor(n).toLocaleString()}
+function tile(x,y){return x>=0&&y>=0&&x<MW&&y<MH}
+function at(x,y){return tile(x,y)?world[y][x]:null}
+function put(x,y,o){if(tile(x,y))world[y][x]=o}
+function screenToGrid(px,py){return {x:Math.floor((px-ox)/scale/S),y:Math.floor((py-oy)/scale/S)}}
+function sync(){ $('cash').textContent=fmt(state.cash);$('built').textContent=state.built;$('ready').textContent=state.inventory.painted;$('workers').textContent=state.workers;renderPanel();draw()}
+function invHtml(){return '<div class="inv">'+[['raw','RAW PIXELS'],['block','MOLDED'],['glazed','GLAZED'],['painted','PAINTED']].map(([k,n])=>'<div class="cell"><b>'+state.inventory[k]+'</b><small>'+n+'</small></div>').join('')+'</div>'}
 function renderPanel(){
- if(state.tab==='work'){
- panel.innerHTML='<div class="section"><h3>Raw materials</h3><div class="inventory"><div class="inv"><b>'+state.raw+'</b><small>RAW</small></div><div class="inv"><b>'+state.dry+'</b><small>DRIED</small></div><div class="inv"><b>'+state.cut+'</b><small>CUT</small></div><div class="inv"><b>'+state.refined+'</b><small>REFINED</small></div><div class="inv"><b>'+state.glazed+'</b><small>GLAZED</small></div><div class="inv"><b>'+state.painted+'</b><small>PAINTED</small></div></div></div><div class="section"><h3>Manual production line</h3><div class="stage"><i class="dot"></i><span>1 · Dry river pixel</span><em>×1.15</em></div><button data-process="raw" class="primary" '+(state.raw?'':'disabled')+'>DRY PIXEL</button><div class="stage"><i class="dot"></i><span>2 · Cut into a block</span><em>×1.35</em></div><button data-process="dry" '+(state.dry?'':'disabled')+'>CUT BLOCK</button><div class="stage"><i class="dot"></i><span>3 · Refine the edges</span><em>×1.55</em></div><button data-process="cut" '+(state.cut?'':'disabled')+'>REFINE</button><div class="stage"><i class="dot"></i><span>4 · Apply protective glaze</span><em>×1.80</em></div><button data-process="refined" '+(state.refined?'':'disabled')+'>GLAZE</button><div class="stage"><i class="dot"></i><span>5 · Paint the pixel</span><em>×2.15</em></div><button data-process="glazed" class="gold" '+(state.glazed?'':'disabled')+'>PAINT & FINISH</button></div><div class="notice">Each stage consumes one item and creates one upgraded item. The value bonus stacks through the entire process chain.</div>';
- }else if(state.tab==='build'){
- panel.innerHTML='<div class="section"><h3>Construction grid</h3><p class="muted">Select a finished pixel, then click any empty square on the large grid to place it.</p><div class="inventory"><div class="inv"><b>'+state.painted+'</b><small>READY</small></div><div class="inv"><b>'+state.placed+'</b><small>PLACED</small></div><div class="inv"><b>'+Math.max(0,240-state.placed)+'</b><small>OPEN TILES</small></div></div></div><div class="item"><strong>Placement reward</strong><p>Current multiplier: '+money(state.mult)+' per pixel, before site bonuses.</p></div><div class="item"><strong>Worksite progress</strong><div class="bar"><i style="width:'+Math.min(100,state.placed/240*100)+'%"></i></div><p>'+Math.min(100,(state.placed/240*100)).toFixed(1)+'% of the first site completed.</p></div><button id="clearGrid">CLEAR SITE (no refund)</button>';
- }else{
- panel.innerHTML='<div class="section"><h3>Factory expansion</h3><p class="muted">Start with hand tools. Reinvest your earnings to automate the whole river-to-grid pipeline.</p></div>'+upgrades.map(u=>'<div class="item"><strong>'+u.name+'</strong><p>'+u.desc+'</p><div class="row"><span class="tiny">COST</span><b>'+money(u.cost)+'</b></div><button data-buy="'+u.id+'" '+(bought.has(u.id)||state.cash<u.cost?'disabled':'')+'>'+(bought.has(u.id)?'INSTALLED':'PURCHASE')+'</button></div>').join('');
- }
+if(state.tab==='build'){
+panel.innerHTML='<div class="sect"><h3>BUILD MODE</h3><div class="tools">'+[['select','Inspect / move'],['storage','Storage'],['belt','Conveyor'],['hopper','Hopper'],['mold','Mold'],['glaze','Glazing kiln'],['paint','Pigment station'],['depot','Delivery depot'],['pyramid','Build pyramid'],['erase','Remove building']].map(([id,n])=>'<button data-tool="'+id+'" class="'+(state.tool===id?'sel':'')+'">'+n+'</button>').join('')+'</div></div><div class="sect"><h3>PYRAMID COURSE</h3><div class="tools">'+tierNames.map((n,i)=>'<button data-tier="'+i+'" class="'+(state.selectedTier===i?'sel':'')+'">'+n+' · ×'+tierPay[i]+'</button>').join('')+'</div><p class="muted">All five courses are open from the start. Higher courses have a different height, appearance and payout. You can place any course in any order.</p></div><div class="note">Selected tool: <b>'+state.tool.toUpperCase()+'</b>. Click an empty site tile to build. Click the pyramid to place a finished cube.</div>';
+}else if(state.tab==='factory'){
+panel.innerHTML='<div class="sect"><h3>INVENTORY</h3>'+invHtml()+'</div><div class="sect"><h3>PRODUCTION BUILDINGS</h3>'+Object.entries(defs).filter(([k])=>k!=='belt').map(([k,d])=>'<div class="card"><strong>'+d.name+'</strong><p>'+d.desc+'</p><div class="row"><span class="muted">BUILD COST</span><b>'+fmt(d.cost)+'</b></div><button data-tool="'+k+'" '+(state.cash<d.cost?'disabled':'')+'>SELECT TO BUILD</button></div>').join('')+'</div><div class="note">Tip: storage pushes raw pixels onto adjacent belts. Belts carry them to hoppers. Hoppers supply molds in a 3-tile radius. Molded blocks then need a belt route to the glazing kiln and pigment station.</div>';
+}else{
+const upgrades=[['workers','Hire 2 workers',120,'Workers speed up hand collection and building support.'],['beltSpeed','Improved belt motors',260,'Conveyors move items faster.'],['automation','Workshop coordination',420,'Storage, hopper and machine cycles become faster.'],['premium','Royal pigment recipe',700,'Painted blocks are worth 30% more when placed.']];
+panel.innerHTML='<div class="sect"><h3>EMPIRE DEVELOPMENT</h3><p class="muted">Invest in the worksite to move from hand-built construction to a coordinated industrial operation.</p></div>'+upgrades.map(([id,n,c,d])=>'<div class="card"><strong>'+n+'</strong><p>'+d+'</p><div class="row"><span class="muted">COST</span><b>'+fmt(c)+'</b></div><button data-upgrade="'+id+'" '+(state.researched[id]?'disabled':'')+'>'+(state.researched[id]?'UNLOCKED':'RESEARCH')+'</button></div>').join('')+'<div class="note">A cube's reward is based on its course. Finish higher courses whenever you want — there is no required build order.</div>';
 }
-panel.addEventListener('click',e=>{const p=e.target.dataset.process;if(p)process(p);const b=e.target.dataset.buy;if(b)buy(b);if(e.target.id==='clearGrid'){state.grid=Array.from({length:12},()=>Array(20).fill(null));state.placed=0;sync();notify('Site cleared')}});
+}
+panel.addEventListener('click',e=>{let t=e.target.dataset.tool;if(t){state.tool=t;state.tab='build';document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab==='build'));sync();return}let tier=e.target.dataset.tier;if(tier!==undefined){state.selectedTier=+tier;sync();return}let up=e.target.dataset.upgrade;if(up){const costs={workers:120,beltSpeed:260,automation:420,premium:700};if(!state.researched[up]&&state.cash>=costs[up]){state.cash-=costs[up];state.researched[up]=true;if(up==='workers')state.workers+=2;say('Research completed');sync()}else say('Not enough treasury')}});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));renderPanel()}));
-$('save').onclick=()=>{localStorage.setItem('pixelworks-save',JSON.stringify({...state,grid:state.grid}));notify('Worksite saved')};
-$('reset').onclick=()=>{if(confirm('Reset your entire worksite?')){localStorage.removeItem('pixelworks-save');location.reload()}};
-try{const saved=JSON.parse(localStorage.getItem('pixelworks-save'));if(saved){Object.assign(state,saved);if(state.autoCollector)bought.add('collector');if(state.autoDryer)bought.add('dryer');if(state.autoLine)bought.add('line');if(state.collectorLevel)bought.add('collector2');if(state.paintLevel)bought.add('paint') }}catch(e){}
-function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(r.width*d);canvas.height=Math.floor(r.height*d);ctx.setTransform(d,0,0,d,0,0);W=r.width;H=r.height;draw()}
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
-function draw(){
- if(!W||!H)return;ctx.clearRect(0,0,W,H);rect(0,0,W,H,'#172a27');
- const scale=Math.min(W/1000,H/650),ox=(W-1000*scale)/2,oy=(H-650*scale)/2;ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);
- // grass and site grid
- rect(0,0,1000,650,'#21352e');
- for(let y=0;y<650;y+=32)for(let x=0;x<1000;x+=32){rect(x,y,30,30,((x/32+y/32)%3===0)?'#263a31':'#24382f')}
- // riverbank + pixel water
- rect(0,0,235,650,'#9c966c');rect(8,0,218,650,'#287b91');
- for(let y=0;y<650;y+=20)for(let x=8;x<226;x+=20){const n=Math.sin(x*12.9+y*4.7);rect(x+(n>0?2:0),y,18,18,n>.3?'#3296a5':n<-.35?'#236b86':'#2d879b');if((x+y)%7===0)rect(x+5,y+5,4,3,'#8ac9bb')}
- rect(218,0,17,650,'#b7a875');
- // river collectibles
- for(let i=0;i<12;i++){const x=35+(i*47)%160,y=24+(i*83)%600;rect(x,y,8,8,colors[i%colors.length]);rect(x+2,y+2,4,4,'#f4d99a')}
- // collection station
- rect(255,42,178,92,'#394b4b');rect(263,50,162,76,'#52686a');rect(270,58,148,46,'#253b3d');rect(282,66,24,24,'#e0b66d');rect(312,66,24,24,'#e0b66d');rect(342,66,24,24,'#e0b66d');rect(372,66,24,24,'#e0b66d');
- label('RIVER INTAKE',255,31);
- // processing stations
- const stations=[['DRY',260,190,'#d9a85c'],['CUT',420,190,'#b6a2d8'],['REFINE',580,190,'#79b8c9'],['GLAZE',740,190,'#79c5a2'],['PAINT',260,370,'#d58d9a']];
- stations.forEach(([name,x,y,c],i)=>{rect(x,y,130,92,'#3c4b50');rect(x+7,y+7,116,78,'#53656a');rect(x+17,y+18,96,48,'#26383c');for(let k=0;k<4;k++)rect(x+22+k*22,y+26,15,30,c);label(name,x+12,y+82);});
- // conveyor links
- stations.slice(0,4).forEach((s,i)=>{if(i<3){rect(s[1]+130,s[2]+42,30,8,'#c2a66b');for(let k=0;k<3;k++)rect(s[1]+137+k*8,s[2]+44,4,4,'#29363a')}});
- // main build plot
- rect(465,350,510,270,'#3b4a43');rect(473,358,494,254,'#1b2927');
- const cw=24,ch=20;for(let y=0;y<12;y++)for(let x=0;x<20;x++){const xx=480+x*cw,yy=365+y*ch;rect(xx,yy,21,17,'#30413b');if(state.grid[y][x]){rect(xx+1,yy+1,19,15,state.grid[y][x]);rect(xx+3,yy+3,5,3,'#ffffff55')}}
- label('THE GREAT PIXEL WALL',480,340);label(state.placed+' / 240 TILES',845,340);
- // path and player
- rect(235,145,18,490,'#8b8663');rect(239,145,10,490,'#a59c70');
- rect(235,155,20,20,'#e8c37d');rect(240,160,10,10,'#fff0b6');
- label('COLLECT',24,628);label('PROCESS',255,510);label('BUILD',480,630);
- ctx.restore();
-}
-function label(t,x,y){ctx.fillStyle='#e0e8df';ctx.font='bold 11px monospace';ctx.fillText(t,x,y)}
-canvas.addEventListener('click',e=>{
- const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left),sy=(e.clientY-r.top),scale=Math.min(W/1000,H/650),ox=(W-1000*scale)/2,oy=(H-650*scale)/2,x=(sx-ox)/scale,y=(sy-oy)/scale;
- if(x<225){scoop();return}
- if(x>=465&&x<=975&&y>=365&&y<=605){const gx=Math.floor((x-480)/24),gy=Math.floor((y-365)/20);if(gx>=0&&gx<20&&gy>=0&&gy<12)place(gx,gy);return}
-});
-function tick(){const now=Date.now(),dt=Math.min(2,(now-state.last)/1000);state.last=now;
- if(state.autoCollector){state.autoAcc+=dt*(1+state.collectorLevel);while(state.autoAcc>=3){state.raw++;state.autoAcc-=3}}
- if(state.autoDryer&&state.raw){state.raw--;state.dry++}
- if(state.autoLine){if(state.raw){state.raw--;state.dry++}if(state.dry){state.dry--;state.cut++}if(state.cut){state.cut--;state.refined++}if(state.refined){state.refined--;state.glazed++}if(state.glazed){state.glazed--;state.painted++}if(state.painted){state.painted--;state.cash+=2.15*(1+state.paintLevel*.25)*dt;state.placed+=dt}}
- if(Math.floor(now/1000)!==Math.floor((now-dt*1000)/1000)){sync();draw()}
- requestAnimationFrame(tick)}
-window.addEventListener('resize',resize);resize();sync();tick();
+function placeBuilding(x,y,type){if(!tile(x,y)||at(x,y))return;if(type==='belt'){if(state.cash<defs.belt.cost)return say('Not enough treasury');state.cash-=defs.belt.cost;put(x,y,{type,dir:1,carry:null,clock:0});say('Conveyor placed');sync();return}
+const d=defs[type];if(!d)return;if(state.cash<d.cost)return say('Not enough treasury');state.cash-=d.cost;put(x,y,{type,clock:0,buffer:0});say(d.name+' built');sync()}
+function placePyramid(x,y){if(!tile(x,y))return;const tier=state.selectedTier;const key=x+','+y;if(state.placed[key])return say('That pyramid position is occupied');if(state.inventory.painted<1)return say('Need a painted cube delivered from the factory');state.inventory.painted--;state.placed[key]=tier;state.built++;const bonus=state.researched.premium?1.3:1;const reward=10*tierPay[tier]*bonus;state.cash+=reward;say(tierNames[tier]+' cube placed · +'+fmt(reward));sync()}
+function removeBuilding(x,y){const o=at(x,y);if(!o)return;world[y][x]=null;state.cash+=Math.floor((defs[o.type]?.cost||0)*.35);say('Removed · partial materials refund');sync()}
+canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),p=screenToGrid(e.clientX-r.left,e.clientY-r.top);if(!tile(p.x,p.y))return;
+if(p.x<4&&p.y>1&&p.y<MH-2){state.inventory.raw+=1;say('+1 raw pixel collected from river');sync();return}
+if(state.tool==='pyramid'){placePyramid(p.x,p.y);return}
+if(state.tool==='erase'){removeBuilding(p.x,p.y);return}
+if(state.tool==='select'){const o=at(p.x,p.y);if(o){say(defs[o.type]?.name||'Conveyor belt'+(o.carry?' · carrying item':''))}else say('Choose a building tool');return}
+placeBuilding(p.x,p.y,state.tool)});
+canvas.addEventListener('contextmenu',e=>{e.preventDefault();const r=canvas.getBoundingClientRect(),p=screenToGrid(e.clientX-r.left,e.clientY-r.top);const o=at(p.x,p.y);if(o?.type==='belt'){o.dir=(o.dir+1)%4;say('Belt direction changed');draw()}});
+function findAdjacent(x,y,predicate){return [[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>({x:x+dx,y:y+dy})).filter(p=>predicate(at(p.x,p.y)))}
+function moveBelts(dt){const speed=state.researched.beltSpeed?0.38:0.72;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const b=at(x,y);if(!b||b.type!=='belt'||!b.carry)continue;b.clock+=dt;if(b.clock<speed)continue;b.clock=0;const dirs=[[0,-1],[1,0],[0,1],[-1,0]],d=dirs[b.dir],nx=x+d[0],ny=y+d[1],dest=at(nx,ny);
+if(dest?.type==='belt'&&!dest.carry){dest.carry=b.carry;b.carry=null}
+else if(dest?.type==='hopper'&&dest.buffer<8){dest.buffer++;b.carry=null}
+else if(dest?.type==='glaze'&&b.carry==='block'){dest.buffer++;b.carry=null}
+else if(dest?.type==='paint'&&b.carry==='glazed'){dest.buffer++;b.carry=null}
+else if(dest?.type==='depot'&&b.carry==='painted'){state.inventory.painted++;b.carry=null}
+}}
+function machines(dt){const boost=state.researched.automation?1.8:1;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const m=at(x,y);if(!m||m.type==='belt')continue;m.clock+=dt*boost;
+if(m.type==='storage'&&m.clock>1.4){const b=findAdjacent(x,y,o=>o?.type==='belt').find(p=>!at(p.x,p.y).carry);if(b&&state.inventory.raw>0){state.inventory.raw--;at(b.x,b.y).carry='raw';m.clock=0}}
+if(m.type==='hopper'&&m.buffer>0&&m.clock>0.9){const mold=findNearby(x,y,'mold',3);if(mold){mold.buffer++;m.buffer--;m.clock=0}}
+if(m.type==='mold'&&m.buffer>0&&m.clock>2.4){const b=findAdjacent(x,y,o=>o?.type==='belt').find(p=>!at(p.x,p.y).carry);if(b){m.buffer--;at(b.x,b.y).carry='block';m.clock=0}}
+if(m.type==='glaze'&&m.buffer>0&&m.clock>2.2){const b=findAdjacent(x,y,o=>o?.type==='belt').find(p=>!at(p.x,p.y).carry);if(b){m.buffer--;at(b.x,b.y).carry='glazed';m.clock=0}}
+if(m.type==='paint'&&m.buffer>0&&m.clock>2.2){const b=findAdjacent(x,y,o=>o?.type==='belt').find(p=>!at(p.x,p.y).carry);if(b){m.buffer--;at(b.x,b.y).carry='painted';m.clock=0}}
+}}
+function findNearby(x,y,type,r){for(let yy=Math.max(0,y-r);yy<=Math.min(MH-1,y+r);yy++)for(let xx=Math.max(0,x-r);xx<=Math.min(MW-1,x+r);xx++){const o=at(xx,yy);if(o?.type===type&&Math.abs(xx-x)+Math.abs(yy-y)<=r)return o}return null}
+function drawCube(x,y,tier){const h=tier*3,top=['#d9b77a','#dfbd7d','#d9b16b','#e6c989','#f2dca2'][tier],side=['#9e8055','#a58657','#9c774b','#ad8d5b','#bda16b'][tier];const px=x*S+2,py=y*S+S-7-h;ctx.fillStyle=side;ctx.fillRect(px+4,py+7,22,12);ctx.fillStyle=top;ctx.fillRect(px,py,26,10);ctx.fillStyle='#f8e5b4';ctx.fillRect(px+3,py+2,7,2)}
+function draw(){if(!W||!H)return;ctx.clearRect(0,0,W,H);ctx.fillStyle='#1c2925';ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);
+// map terrain and river
+for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let px=x*S,py=y*S;ctx.fillStyle=((x+y)%3===0)?'#354237':'#303d33';ctx.fillRect(px,py,S-1,S-1);if(x<4){ctx.fillStyle='#276d80';ctx.fillRect(px,py,S-1,S-1);ctx.fillStyle=((x+y)%2)?'#368da0':'#2b7c91';ctx.fillRect(px+5,py+7,11,3)}else if(x===4){ctx.fillStyle='#9b8961';ctx.fillRect(px,py,S-1,S-1)}}
+// pyramid broad stepped platform in right-middle
+const baseX=20,baseY=5;for(let tier=0;tier<5;tier++){const inset=tier*1.35,xx=baseX+inset,yy=baseY+inset*.55,ww=10-tier*2.2,hh=10-tier*1.1;ctx.fillStyle=['#806d4f','#947b55','#a78b5d','#b79a68','#c9ad7b'][tier];ctx.fillRect(xx*S,yy*S,ww*S,hh*S);ctx.fillStyle='rgba(255,235,190,.10)';ctx.fillRect(xx*S,yy*S,ww*S,3)}
+// placed cubes draw with height offset, all steps open
+for(const [key,t] of Object.entries(state.placed)){const [x,y]=key.split(',').map(Number);drawCube(x,y,t)}
+// site decorations
+ctx.fillStyle='#c5b07d';ctx.font='bold 10px monospace';ctx.fillText('NILE RIVER',8,17);ctx.fillText('CONSTRUCTION SITE',180,17);ctx.fillText('PYRAMID',baseX*S+30,baseY*S-9);
+// machines and belts
+for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const o=at(x,y);if(!o)continue;const px=x*S,py=y*S;if(o.type==='belt'){ctx.fillStyle='#5b6866';ctx.fillRect(px+3,py+9,24,13);ctx.fillStyle='#a8b0a2';for(let k=0;k<3;k++)ctx.fillRect(px+6+k*7,py+11,4,9);const ar=['↑','→','↓','←'][o.dir];ctx.fillStyle='#f0d99d';ctx.font='bold 12px monospace';ctx.fillText(ar,px+10,py+9);if(o.carry){ctx.fillStyle=itemColor(o.carry);ctx.fillRect(px+10,py+10,10,10)}}
+else{const colors={storage:'#647d91',hopper:'#9e8759',mold:'#a56d4f',glaze:'#4b9290',paint:'#a66e91',depot:'#b69b61'};ctx.fillStyle='#172027';ctx.fillRect(px+1,py+1,28,28);ctx.fillStyle=colors[o.type];ctx.fillRect(px+4,py+4,22,22);ctx.fillStyle='#f1e2bd';ctx.font='bold 9px monospace';ctx.fillText(({storage:'S',hopper:'H',mold:'M',glaze:'G',paint:'P',depot:'D'})[o.type],px+12,py+18);if(o.buffer){ctx.fillStyle='#f6d78e';ctx.fillRect(px+5,py+24,Math.min(20,o.buffer*2),3)}}}
+ctx.restore()}
+function itemColor(k){return {raw:'#b9a477',block:'#d8b875',glazed:'#70c1bd',painted:'#e8a2b0'}[k]||'#eee'}
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(r.width*d);canvas.height=Math.floor(r.height*d);ctx.setTransform(d,0,0,d,0,0);W=r.width;H=r.height;scale=Math.min(W/(MW*S),H/(MH*S));ox=(W-MW*S*scale)/2;oy=(H-MH*S*scale)/2;draw()}
+let last=performance.now(),uiClock=0;function loop(now){const dt=Math.min(.08,(now-last)/1000);last=now;state.tick+=dt;moveBelts(dt);machines(dt);uiClock+=dt;if(uiClock>.45){uiClock=0;$('ready').textContent=state.inventory.painted;draw()}requestAnimationFrame(loop)}
+function save(){const data={cash:state.cash,built:state.built,workers:state.workers,inventory:state.inventory,placed:state.placed,researched:state.researched,world};localStorage.setItem('pyramidworks-save',JSON.stringify(data));say('Worksite saved')}
+$('save').onclick=save;$('reset').onclick=()=>{if(confirm('Reset the entire pyramid worksite?')){localStorage.removeItem('pyramidworks-save');location.reload()}};
+try{const d=JSON.parse(localStorage.getItem('pyramidworks-save'));if(d){Object.assign(state,d);if(d.world)for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)world[y][x]=d.world[y]?.[x]||null}}catch(e){}
+window.addEventListener('resize',resize);resize();sync();requestAnimationFrame(loop);
 })();
 </script></body></html>
